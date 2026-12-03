@@ -251,7 +251,11 @@ function newsContentHtml () {
     }).join('')
     const bodyImage = item.image ? `<img class="update-card__image" src="${item.image}" alt="">` : ''
     const linkLabel = item.linkLabel || 'Read more'
-    const readMoreLink = item.link ? `<a class="update-card__external-link" href="${item.link}" target="_blank" rel="noopener">${escapeHtml(linkLabel)} ${icon('arrowRight')}</a>` : ''
+    const readMoreLink = item.link ? (item.secondaryLink
+      ? `<a class="btn btn-primary" href="${escapeHtml(item.link)}" target="_blank" rel="noopener">${escapeHtml(linkLabel)}</a>`
+      : `<a class="update-card__external-link" href="${item.link}" target="_blank" rel="noopener">${escapeHtml(linkLabel)} ${icon('arrowRight')}</a>`) : ''
+    const secondaryLink = item.secondaryLink ? `<p><a href="${escapeHtml(item.secondaryLink)}" target="_blank" rel="noopener">${escapeHtml(item.secondaryLinkLabel || 'Other ways to donate')}</a></p>` : ''
+    const donationNote = item.donationNote ? `<p>${escapeHtml(item.donationNote)}</p>` : ''
     const excerptHtml = item.excerpt ? `<div class="update-card__excerpt">${escapeHtml(item.excerpt)}</div>` : ''
 
     return `
@@ -270,7 +274,7 @@ function newsContentHtml () {
               <span class="update-card__toggle">${icon('chevronDown')}</span>
             </div>
           </summary>
-          <div class="update-card__body">${bodyImage}${bodyParagraphs}${readMoreLink}</div>
+          <div class="update-card__body">${bodyImage}${bodyParagraphs}${readMoreLink}${secondaryLink}${donationNote}</div>
         </details>`
   }).join('')
 

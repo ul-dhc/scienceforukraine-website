@@ -6,8 +6,11 @@
     "excerpt": "Science should not be stopped by war. Help fund travel grants for Ukrainian researchers.",
     "body": "Help Ukrainian researchers share their work and build collaborations at international conferences. **100% of donations to this campaign go to the Micro Travel Grant Programme**, covering travel, accommodation, and conference registration fees.",
     "image": "/media/mtg-fundraising-campaign-2026.png",
-    "link": "https://scienceforukraine.eu/donate",
-    "linkLabel": "Donate to support travel grants",
+    "link": "https://www.verkami.com/projects/44504-academic-travel-grants-for-ukrainian-researchers",
+    "linkLabel": "Donate on Verkami",
+    "secondaryLink": "https://scienceforukraine.eu/donate/",
+    "secondaryLinkLabel": "Donate by bank transfer or request an invoice",
+    "donationNote": "Direct donations also support the Micro Travel Grant Programme, but do not count towards the €1,500 Verkami campaign goal.",
     "pinned": true
   },
   {
