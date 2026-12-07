@@ -61,6 +61,8 @@ For any questions or further information, please contact us at:
 
 ### MTG2026 awardees
 
+- **Round 10** (November 2026): **Viktoriia Teterina** (Bogomolets National Medical University) to attend the 19th International Conference on Sarcopenia, Cachexia and Wasting Disorders (SCWD 2026) in Washington, DC, USA.
+
 - **Round 9** (October 2026): **Dariia Mykhailyshyna** (Kyiv School of Economics) to attend the European Winter Meeting of the Econometric Society in Warsaw, Poland.
 
 - **Round 8** (September 2026): **Bohdan Hrudka** (Odesa National University of Technology) to attend the International Conference on Renewable Energy – El Hierro 2026 in the Canary Islands, Spain.

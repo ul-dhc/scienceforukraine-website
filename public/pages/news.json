@@ -14,6 +14,17 @@
     "pinned": true
   },
   {
+    "slug": "mtg-november-awardee-selected",
+    "date": "2026-12-07",
+    "title": "November MTG awardee selected",
+    "excerpt": "Viktoriia Teterina has been selected as the November 2026 Micro Travel Grant awardee.",
+    "body": "The grant will support **Viktoriia Teterina**, a PhD student at Bogomolets National Medical University, in attending the 19th International Conference on Sarcopenia, Cachexia and Wasting Disorders (SCWD 2026) in Washington, DC, USA, on 10–12 December 2026.",
+    "image": "/media/mtg2026.png",
+    "link": "https://scienceforukraine.eu/mtg",
+    "linkLabel": "View the MTG programme",
+    "pinned": false
+  },
+  {
     "slug": "mtg-october-awardee-selected",
     "date": "2026-11-24",
     "title": "October MTG awardee selected",
@@ -22,7 +33,7 @@
     "image": "/media/mtg2026.png",
     "link": "https://scienceforukraine.eu/mtg",
     "linkLabel": "View the MTG programme",
-    "pinned": true
+    "pinned": false
   },
   {
     "slug": "mtg-september-awardee-selected",
