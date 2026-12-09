@@ -81,6 +81,14 @@ function escapeHtml (str) {
   }[c]))
 }
 
+// Only allow http(s), mailto, site-relative and in-page anchors.
+// Anything else (javascript:, data:, vbscript:, ...) is neutralised.
+function safeUrl (url) {
+  const u = String(url || '').trim()
+  if (/^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(u)) return u
+  return '#'
+}
+
 const headerHtml = read(path.join(SRC, 'partials', 'header.html'))
 const footerHtml = read(path.join(SRC, 'partials', 'footer.html'))
 const pageTemplate = read(path.join(SRC, 'partials', 'page-template.html'))
@@ -243,29 +251,33 @@ function newsContentHtml () {
     const bodyParagraphs = (item.body || '').split('\n\n').filter(Boolean).map(p => {
       const withBold = escapeHtml(p).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
       const withLinks = withBold.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label, url) => {
-        const external = /^https?:\/\//.test(url)
+        // url is already HTML-escaped above, so it only needs the scheme check
+        const href = safeUrl(url)
+        const external = /^https?:\/\//i.test(href)
         const targetAttr = external ? ' target="_blank" rel="noopener"' : ''
-        return `<a href="${url}"${targetAttr}>${label}</a>`
+        return `<a href="${href}"${targetAttr}>${label}</a>`
       })
       return `<p>${withLinks}</p>`
     }).join('')
-    const bodyImage = item.image ? `<img class="update-card__image" src="${item.image}" alt="">` : ''
+    const slug = escapeHtml(item.slug || '')
+    const bodyImage = item.image ? `<img class="update-card__image" src="${escapeHtml(safeUrl(item.image))}" alt="">` : ''
     const linkLabel = item.linkLabel || 'Read more'
+    const linkHref = escapeHtml(safeUrl(item.link))
     const readMoreLink = item.link ? (item.secondaryLink
-      ? `<a class="btn btn-primary" href="${escapeHtml(item.link)}" target="_blank" rel="noopener">${escapeHtml(linkLabel)}</a>`
-      : `<a class="update-card__external-link" href="${item.link}" target="_blank" rel="noopener">${escapeHtml(linkLabel)} ${icon('arrowRight')}</a>`) : ''
-    const secondaryLink = item.secondaryLink ? `<p><a href="${escapeHtml(item.secondaryLink)}" target="_blank" rel="noopener">${escapeHtml(item.secondaryLinkLabel || 'Other ways to donate')}</a></p>` : ''
+      ? `<a class="btn btn-primary" href="${linkHref}" target="_blank" rel="noopener">${escapeHtml(linkLabel)}</a>`
+      : `<a class="update-card__external-link" href="${linkHref}" target="_blank" rel="noopener">${escapeHtml(linkLabel)} ${icon('arrowRight')}</a>`) : ''
+    const secondaryLink = item.secondaryLink ? `<p><a href="${escapeHtml(safeUrl(item.secondaryLink))}" target="_blank" rel="noopener">${escapeHtml(item.secondaryLinkLabel || 'Other ways to donate')}</a></p>` : ''
     const donationNote = item.donationNote ? `<p>${escapeHtml(item.donationNote)}</p>` : ''
     const excerptHtml = item.excerpt ? `<div class="update-card__excerpt">${escapeHtml(item.excerpt)}</div>` : ''
 
     return `
-        <details class="update-card${pinnedClass}" id="${item.slug}">
+        <details class="update-card${pinnedClass}" id="${slug}">
           <summary class="update-card__summary">
             <div class="update-card__main">
               ${pinnedLabel}
               <div class="update-card__title-row">
                 <span class="update-card__title">${escapeHtml(item.title || '')}</span>
-                <button type="button" class="update-card__copy-link" data-slug="${item.slug}" aria-label="Copy link to this update" title="Copy link to this update">${icon('link')}</button>
+                <button type="button" class="update-card__copy-link" data-slug="${slug}" aria-label="Copy link to this update" title="Copy link to this update">${icon('link')}</button>
               </div>
               ${excerptHtml}
               <span class="update-card__date">${formatDate(item.date)}</span>
