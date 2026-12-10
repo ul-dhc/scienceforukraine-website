@@ -1,7 +1,6 @@
 const topojson = require('topojson-client')
 const { geoNaturalEarth1, geoPath } = require('d3-geo')
 const world = require('world-atlas/countries-110m.json')
-const turf = require('@turf/turf')
 
 const NAME_ALIASES = {
   'U.K.': 'United Kingdom',
@@ -20,6 +19,25 @@ function resolveWorldName (ourName) {
 }
 
 
+// [minLon, minLat, maxLon, maxLat] around Crimea
+const CRIMEA_BOX = [32.3, 44.0, 37.0, 46.3]
+
+// Bounding box of a polygon's outer ring
+function polygonBbox (coords) {
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity
+  for (const [x, y] of coords[0]) {
+    if (x < minX) minX = x
+    if (x > maxX) maxX = x
+    if (y < minY) minY = y
+    if (y > maxY) maxY = y
+  }
+  return [minX, minY, maxX, maxY]
+}
+
+function bboxesOverlap (a, b) {
+  return a[0] <= b[2] && a[2] >= b[0] && a[1] <= b[3] && a[3] >= b[1]
+}
+
 function correctCrimeaAttribution (geo) {
   const russiaIndex = geo.features.findIndex(f => f.properties.name === 'Russia')
   const ukraineIndex = geo.features.findIndex(f => f.properties.name === 'Ukraine')
@@ -30,15 +48,16 @@ function correctCrimeaAttribution (geo) {
   if (russia.geometry.type !== 'MultiPolygon') return
 
   try {
-    const crimeaBox = turf.bboxPolygon([32.3, 44.0, 37.0, 46.3])
     const crimeaPieces = []
     const remainingRussianPieces = []
 
+    // Bbox overlap is sufficient at 110m resolution: the only Russian piece
+    // overlapping CRIMEA_BOX (other than the antimeridian-spanning mainland,
+    // excluded by the width check) is Crimea itself.
     russia.geometry.coordinates.forEach(coords => {
-      const piece = turf.polygon(coords)
-      const bbox = turf.bbox(piece)
-      const spansHugeRange = (bbox[2] - bbox[0]) > 30 
-      if (!spansHugeRange && turf.booleanIntersects(piece, crimeaBox)) {
+      const bbox = polygonBbox(coords)
+      const spansHugeRange = (bbox[2] - bbox[0]) > 30
+      if (!spansHugeRange && bboxesOverlap(bbox, CRIMEA_BOX)) {
         crimeaPieces.push(coords)
       } else {
         remainingRussianPieces.push(coords)
