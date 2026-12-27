@@ -804,13 +804,21 @@
       submitStatus.textContent = 'Sending...'
       submitStatus.className = 'programmes-submit-form__status'
 
+      // Send the submission and show whether it succeeded
       fetch(SUBMIT_ENDPOINT, {
         method: 'POST',
-        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       })
-        .then(function () {
+        .then(function (response) {
+          if (!response.ok) throw new Error('HTTP ' + response.status)
+          return response.text()
+        })
+        .then(function (text) {
+          var result = null
+          try { result = JSON.parse(text) } catch (err) {}
+          if (result && result.ok === false) throw new Error(result.error || 'Submission rejected')
+
           submitButton.disabled = false
           submitStatus.textContent = 'Thank you. We will take a look!'
           submitStatus.className = 'programmes-submit-form__status programmes-submit-form__status--success'
