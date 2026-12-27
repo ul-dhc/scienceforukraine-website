@@ -260,30 +260,7 @@
       e.stopPropagation()
 
       var url = detailUrl(id)
-      var originalHtml = btn.innerHTML
-
-      function showCopied () {
-        btn.classList.add('is-copied')
-        btn.innerHTML = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>'
-        setTimeout(function () {
-          btn.classList.remove('is-copied')
-          btn.innerHTML = originalHtml
-        }, 1500)
-      }
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(showCopied)
-      } else {
-        var tmp = document.createElement('textarea')
-        tmp.value = url
-        tmp.style.position = 'fixed'
-        tmp.style.opacity = '0'
-        document.body.appendChild(tmp)
-        tmp.select()
-        document.execCommand('copy')
-        document.body.removeChild(tmp)
-        showCopied()
-      }
+      copyLink(btn, url)
     })
   }
 
