@@ -93,6 +93,11 @@ const headerHtml = read(path.join(SRC, 'partials', 'header.html'))
 const footerHtml = read(path.join(SRC, 'partials', 'footer.html'))
 const pageTemplate = read(path.join(SRC, 'partials', 'page-template.html'))
 
+// News items, newest first, and the same list with pinned items on top
+const newsByDate = JSON.parse(read(path.join(PUBLIC, 'pages', 'news.json')))
+  .sort((a, b) => new Date(b.date) - new Date(a.date))
+const newsPinnedFirst = [...newsByDate.filter(n => n.pinned), ...newsByDate.filter(n => !n.pinned)]
+
 function renderShell ({ page, title, description, url, contentHtml, extraScripts }) {
   const extraScriptsHtml = (extraScripts || [])
     .map(src => `  <script src="${src}?v=${BUILD_VERSION}"></script>`)
@@ -126,7 +131,6 @@ function actionLink ({ href, iconName, label, external, highlight }) {
 }
 
 function homeContentHtml () {
-  const newsByDate = readNewsByDate()
   const campaign = newsByDate.find(item => item.slug === 'mtg-fundraising-campaign-2026' && item.pinned)
   const latest = campaign ? [campaign, ...newsByDate.filter(item => item !== campaign)].slice(0, 2) : newsByDate.slice(0, 2)
 
@@ -222,19 +226,6 @@ function homeContentHtml () {
       </div>`
 }
 
-function readNews () {
-  const items = JSON.parse(read(path.join(PUBLIC, 'pages', 'news.json')))
-  return items.slice().sort((a, b) => {
-    if (a.pinned !== b.pinned) return a.pinned ? -1 : 1
-    return new Date(b.date) - new Date(a.date)
-  })
-}
-
-function readNewsByDate () {
-  const items = JSON.parse(read(path.join(PUBLIC, 'pages', 'news.json')))
-  return items.slice().sort((a, b) => new Date(b.date) - new Date(a.date))
-}
-
 function formatDate (isoDate) {
   if (!isoDate) return ''
   const d = new Date(isoDate + 'T00:00:00Z')
@@ -243,9 +234,7 @@ function formatDate (isoDate) {
 }
 
 function newsContentHtml () {
-  const items = readNews()
-
-  const cardsHtml = items.map((item, i) => {
+  const cardsHtml = newsPinnedFirst.map((item, i) => {
     const pinnedClass = item.pinned ? ' update-card--pinned' : ''
     const pinnedLabel = item.pinned ? `<span class="update-card__pin-label" title="Pinned update" aria-label="Pinned update">${icon('pin')}</span>` : ''
     const bodyParagraphs = (item.body || '').split('\n\n').filter(Boolean).map(p => {
@@ -622,7 +611,7 @@ function buildSearchIndex (listingsData, programmesData) {
     })
   })
 
-  readNews().forEach(n => {
+  newsPinnedFirst.forEach(n => {
     index.push({
       type: 'news',
       title: n.title || '',
